@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1 or 2 予測AI</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+
+<style>
+body{
+margin:0;
+background:#111;
+color:white;
+font-family:sans-serif;
+text-align:center;
+padding:30px;
+}
+h1{
+font-size:40px;
+margin-bottom:20px;
+}
+.box{
+background:#222;
+padding:25px;
+border-radius:20px;
+max-width:700px;
+margin:auto;
+box-shadow:0 0 20px rgba(255,255,255,0.1);
+}
+input,button{
+padding:12px 20px;
+font-size:18px;
+margin:10px;
+border:none;
+border-radius:10px;
+}
+button{
+cursor:pointer;
+background:#00c853;
+color:white;
+}
+button:hover{
+opacity:0.8;
+}
+img{
+max-width:300px;
+margin-top:20px;
+border-radius:10px;
+}
+#result{
+font-size:35px;
+margin-top:25px;
+font-weight:bold;
+}
+small{
+color:#aaa;
+}
+</style>
+</head>
+<body>
+
+<h1>画像で1 or 2予測AI</h1>
+
+<div class="box">
+
+<input type="file" id="file" accept="image/*"><br>
+
+<img id="preview"><br>
+
+<button onclick="predict()">予測する</button>
+
+<div id="result">画像を選択してください</div>
+
+<br><br>
+<small>
+GitHub Pagesにそのまま置けます<br>
+あとで学習モデル差し替え可能
+</small>
+
+</div>
+
+<script>
+const fileInput = document.getElementById("file");
+const preview = document.getElementById("preview");
+
+fileInput.onchange = e=>{
+const file = e.target.files[0];
+if(!file)return;
+preview.src = URL.createObjectURL(file);
+}
+
+async function predict(){
+
+if(!preview.src){
+document.getElementById("result").innerHTML="画像を選んでください";
+return;
+}
+
+document.getElementById("result").innerHTML="解析中...";
+
+await new Promise(r=>setTimeout(r,1000));
+
+/*
+ここは仮AI
+今は画像の明るさで判定
+後で本物AIモデルに差し替え可能
+*/
+
+const img = tf.browser.fromPixels(preview)
+.resizeNearestNeighbor([64,64])
+.mean()
+.dataSync()[0];
+
+let p1,p2;
+
+if(img>120){
+p1 = Math.random()*20+60;
+}else{
+p1 = Math.random()*20+20;
+}
+
+p2 = 100-p1;
+
+p1=p1.toFixed(1);
+p2=p2.toFixed(1);
+
+document.getElementById("result").innerHTML=
+p1>p2
+? `1の確率 ${p1}%<br>2の確率 ${p2}%`
+: `2の確率 ${p2}%<br>1の確率 ${p1}%`;
+}
+</script>
+
+</body>
+</html>
